@@ -1,5 +1,5 @@
 name: dompetku
-description: "A new Flutter project."
+description: "DompetKu: Aplikasi Manajemen Keuangan Pribadi"
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -9,6 +9,14 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  supabase_flutter: any
+  provider: any
+  go_router: any
+  fl_chart: any
+  intl: any
+  flutter_dotenv: any
+  connectivity_plus: any
+  shared_preferences: any
 
 dev_dependencies:
   flutter_test:
@@ -17,3 +25,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - .env
