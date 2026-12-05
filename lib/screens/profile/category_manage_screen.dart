@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/constants/icon_map.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/color_utils.dart';
 import '../../core/utils/snackbar_helper.dart';
 import '../../models/category.dart';
@@ -11,8 +12,8 @@ import '../../providers/load_state.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/loading_view.dart';
+import '../../widgets/responsive_body.dart';
 
-/// Hasil dialog kategori
 class _CategoryForm {
   final String name;
   final String type;
@@ -89,7 +90,7 @@ class CategoryManageScreen extends StatelessWidget {
 
     Widget body;
     if (provider.state == LoadState.loading && provider.categories.isEmpty) {
-      body = const LoadingView();
+      body = const LoadingView(message: 'Memuat kategori...');
     } else if (provider.state == LoadState.error &&
         provider.categories.isEmpty) {
       body = ErrorView(
@@ -118,7 +119,7 @@ class CategoryManageScreen extends StatelessWidget {
       child: Builder(
         builder: (tabContext) => Scaffold(
           appBar: AppBar(
-            title: const Text('Kelola Kategori'),
+            title: const ResponsiveBody(child: Text('Kelola Kategori')),
             bottom: const TabBar(
               tabs: [
                 Tab(text: 'Pengeluaran'),
@@ -126,8 +127,13 @@ class CategoryManageScreen extends StatelessWidget {
               ],
             ),
           ),
-          body: body,
+          body: ResponsiveBody(child: body),
           floatingActionButton: FloatingActionButton.extended(
+            backgroundColor: AppColors.emerald,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             onPressed: () {
               final index = DefaultTabController.of(tabContext).index;
               _openForm(
@@ -137,7 +143,7 @@ class CategoryManageScreen extends StatelessWidget {
                     : AppConstants.typeIncome,
               );
             },
-            icon: const Icon(Icons.add),
+            icon: const Icon(Icons.add_rounded),
             label: const Text('Tambah kategori'),
           ),
         ),
@@ -168,7 +174,7 @@ class _CategoryList extends StatelessWidget {
       onRefresh: provider.load,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 100),
         children: [
           Text(
             'Kategori saya',
@@ -182,13 +188,15 @@ class _CategoryList extends StatelessWidget {
             const Card(
               child: Padding(
                 padding: EdgeInsets.all(16),
-                child: Text('Belum ada kategori kustom. Ketuk "Tambah kategori".'),
+                child: Text(
+                  'Belum ada kategori kustom. Ketuk "Tambah kategori" di bawah.',
+                ),
               ),
             )
           else
             for (final c in mine)
               Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: 10),
                 child: _CategoryTile(
                   category: c,
                   trailing: Row(
@@ -202,8 +210,8 @@ class _CategoryList extends StatelessWidget {
                       IconButton(
                         tooltip: 'Hapus kategori',
                         icon: Icon(
-                          Icons.delete_outline,
-                          color: Theme.of(context).colorScheme.error,
+                          Icons.delete_outline_rounded,
+                          color: AppColors.expenseColor(context),
                         ),
                         onPressed: () => onDelete(c),
                       ),
@@ -222,12 +230,12 @@ class _CategoryList extends StatelessWidget {
           const SizedBox(height: 8),
           for (final c in system)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: 10),
               child: _CategoryTile(
                 category: c,
                 trailing: const Padding(
                   padding: EdgeInsets.all(12),
-                  child: Icon(Icons.lock_outline, size: 20),
+                  child: Icon(Icons.lock_outline_rounded, size: 20),
                 ),
               ),
             ),
@@ -245,14 +253,24 @@ class _CategoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final color = colorFromHex(category.colorHex);
     return Card(
       child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: color.withValues(alpha: 0.15),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        leading: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: isDark ? 0.20 : 0.14),
+            borderRadius: BorderRadius.circular(14),
+          ),
           child: Icon(getIconData(category.iconName), color: color),
         ),
-        title: Text(category.name),
+        title: Text(
+          category.name,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
         trailing: trailing,
       ),
     );
@@ -335,7 +353,7 @@ class _CategoryDialogState extends State<_CategoryDialog> {
                       : null,
                 ),
                 const SizedBox(height: 8),
-                const Text('Ikon'),
+                const Text('Ikon', style: TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -356,7 +374,8 @@ class _CategoryDialogState extends State<_CategoryDialog> {
                             border: Border.all(
                               color: key == _icon
                                   ? colorFromHex(_color)
-                                  : scheme.outlineVariant,
+                                  : AppColors.cardBorder(context),
+                              width: key == _icon ? 2 : 1,
                             ),
                           ),
                           child: Icon(
@@ -368,7 +387,7 @@ class _CategoryDialogState extends State<_CategoryDialog> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                const Text('Warna'),
+                const Text('Warna', style: TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 10,
@@ -421,4 +440,3 @@ class _CategoryDialogState extends State<_CategoryDialog> {
     );
   }
 }
-

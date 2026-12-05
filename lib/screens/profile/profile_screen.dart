@@ -16,6 +16,7 @@ import '../../providers/transaction_provider.dart';
 import '../../providers/wallet_provider.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/input_dialog.dart';
+import '../../widgets/responsive_body.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -100,28 +101,53 @@ class ProfileScreen extends StatelessWidget {
     final auth = context.watch<AuthProvider>();
     final theme = context.watch<ThemeProvider>();
     final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final expenseColor = AppColors.expenseColor(context);
 
     final name = profile.fullName.isEmpty ? 'Pengguna' : profile.fullName;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profil')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
+      appBar: AppBar(title: const ResponsiveBody(child: Text('Profil'))),
+      body: ResponsiveBody(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 108),
+          children: [
+            // Kartu header profil bergradien emerald
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: AppColors.adaptiveHero(context),
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.emerald.withValues(
+                      alpha: isDark ? 0.22 : 0.28,
+                    ),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
               child: Row(
                 children: [
-                  CircleAvatar(
-                    radius: 30,
-                    backgroundColor: scheme.primaryContainer,
+                  Container(
+                    width: 60,
+                    height: 60,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.20),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.35),
+                        width: 1.5,
+                      ),
+                    ),
+                    alignment: Alignment.center,
                     child: Text(
                       name.characters.first.toUpperCase(),
-                      style: TextStyle(
-                        fontSize: 24,
+                      style: const TextStyle(
+                        fontSize: 26,
                         fontWeight: FontWeight.w800,
-                        color: scheme.primary,
+                        color: Colors.white,
                       ),
                     ),
                   ),
@@ -134,90 +160,195 @@ class ProfileScreen extends StatelessWidget {
                           name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w800),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 19,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
+                        const SizedBox(height: 3),
                         Text(
                           auth.email ?? '-',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.85),
+                            fontSize: 13,
+                          ),
                         ),
                       ],
                     ),
                   ),
+                  IconButton(
+                    tooltip: 'Ubah nama',
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.white.withValues(alpha: 0.16),
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: () => _editName(context, profile),
+                    icon: const Icon(Icons.edit_outlined, size: 20),
+                  ),
                 ],
               ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Card(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.person_outline),
-                  title: const Text('Nama lengkap'),
-                  subtitle: Text(name),
-                  trailing: const Icon(Icons.edit_outlined),
-                  onTap: () => _editName(context, profile),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.flag_outlined),
-                  title: const Text('Batas anggaran bulanan'),
-                  subtitle: Text(
-                    profile.monthlyBudget > 0
-                        ? formatRupiah(profile.monthlyBudget)
-                        : 'Belum diatur',
+            const SizedBox(height: 20),
+            _MenuLabel('Akun & Anggaran'),
+            const SizedBox(height: 8),
+            Card(
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: _IconBox(
+                      icon: Icons.person_outline_rounded,
+                      color: scheme.primary,
+                    ),
+                    title: const Text(
+                      'Nama lengkap',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(name),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => _editName(context, profile),
                   ),
-                  trailing: const Icon(Icons.edit_outlined),
-                  onTap: () => _editBudget(context, profile),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Card(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.account_balance_wallet_outlined),
-                  title: const Text('Kelola dompet'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/dompet'),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.category_outlined),
-                  title: const Text('Kelola kategori'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/kategori'),
-                ),
-                const Divider(height: 1),
-                SwitchListTile(
-                  secondary: const Icon(Icons.dark_mode_outlined),
-                  title: const Text('Mode gelap'),
-                  value: theme.isDark,
-                  onChanged: theme.setDark,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.logout, color: AppColors.expense),
-              title: const Text(
-                'Keluar',
-                style: TextStyle(color: AppColors.expense),
+                  const Divider(),
+                  ListTile(
+                    leading: _IconBox(
+                      icon: Icons.flag_outlined,
+                      color: AppColors.warningColor(context),
+                    ),
+                    title: const Text(
+                      'Batas anggaran bulanan',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      profile.monthlyBudget > 0
+                          ? formatRupiah(profile.monthlyBudget)
+                          : 'Belum diatur',
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => _editBudget(context, profile),
+                  ),
+                ],
               ),
-              onTap: () => _logout(context),
             ),
-          ),
-        ],
+            const SizedBox(height: 18),
+            _MenuLabel('Pengaturan & Data'),
+            const SizedBox(height: 8),
+            Card(
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: _IconBox(
+                      icon: Icons.account_balance_wallet_outlined,
+                      color: scheme.primary,
+                    ),
+                    title: const Text(
+                      'Kelola dompet',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: const Text('Tambah, ubah nama, atau atur ikon'),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => context.push('/dompet'),
+                  ),
+                  const Divider(),
+                  ListTile(
+                    leading: _IconBox(
+                      icon: Icons.category_outlined,
+                      color: const Color(0xFF8B5CF6),
+                    ),
+                    title: const Text(
+                      'Kelola kategori',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: const Text('Buat kategori kustom sesuai kebutuhan'),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => context.push('/kategori'),
+                  ),
+                  const Divider(),
+                  SwitchListTile(
+                    secondary: _IconBox(
+                      icon: Icons.dark_mode_outlined,
+                      color: const Color(0xFF0EA5E9),
+                    ),
+                    title: const Text(
+                      'Mode gelap',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      theme.isDark ? 'Tampilan gelap aktif' : 'Tampilan terang aktif',
+                    ),
+                    value: theme.isDark,
+                    onChanged: theme.setDark,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+            Card(
+              child: ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                leading: _IconBox(
+                  icon: Icons.logout_rounded,
+                  color: expenseColor,
+                ),
+                title: Text(
+                  'Keluar dari akun',
+                  style: TextStyle(
+                    color: expenseColor,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                onTap: () => _logout(context),
+              ),
+            ),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+class _MenuLabel extends StatelessWidget {
+  final String text;
+
+  const _MenuLabel(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w800,
+          color: isDark ? AppColors.darkMutedText : AppColors.lightMutedText,
+        ),
+      ),
+    );
+  }
+}
+
+class _IconBox extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+
+  const _IconBox({required this.icon, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: isDark ? 0.18 : 0.12),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(icon, color: color, size: 20),
     );
   }
 }

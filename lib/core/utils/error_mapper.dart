@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Exception kustom dengan pesan ramah pengguna (Bahasa Indonesia)
@@ -20,7 +18,6 @@ AppException mapException(Object error) {
   if (error is PostgrestException) {
     return AppException(_mapPostgrestError(error));
   }
-  if (error is SocketException) return const AppException(_msgOffline);
 
   final text = error.toString().toLowerCase();
   if (text.contains('socketexception') ||

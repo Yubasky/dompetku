@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/snackbar_helper.dart';
 import '../../core/utils/validators.dart';
 import '../../providers/auth_provider.dart';
@@ -65,6 +66,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     required bool obscure,
     required VoidCallback onToggle,
     required String? Function(String?) validator,
+    ValueChanged<String>? onChanged,
     TextInputAction action = TextInputAction.next,
   }) {
     return TextFormField(
@@ -72,6 +74,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       obscureText: obscure,
       textInputAction: action,
       validator: validator,
+      onChanged: onChanged,
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: const Icon(Icons.lock_outline),
@@ -89,113 +92,253 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final loading = context.watch<AuthProvider>().isLoading;
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final pwd = _passwordCtl.text;
+    final hasLength = pwd.length >= 8;
+    final hasLetter = RegExp(r'[a-zA-Z]').hasMatch(pwd);
+    final hasDigit = RegExp(r'[0-9]').hasMatch(pwd);
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'Kembali',
-          onPressed: () => context.go('/login'),
-          icon: const Icon(Icons.arrow_back),
-        ),
-      ),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'Buat Akun',
-                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
+      body: Stack(
+        children: [
+          Container(
+            height: 230,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              gradient: AppColors.adaptiveHero(context),
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(36),
+              ),
+            ),
+            child: Stack(
+              children: [
+                Positioned(
+                  top: -40,
+                  right: -30,
+                  child: Container(
+                    width: 160,
+                    height: 160,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withValues(alpha: 0.08),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 430),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: IconButton(
+                          tooltip: 'Kembali ke masuk',
+                          onPressed:
+                              loading ? null : () => context.go('/login'),
+                          style: IconButton.styleFrom(
+                            backgroundColor:
+                                Colors.white.withValues(alpha: 0.16),
+                            foregroundColor: Colors.white,
                           ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Mulai catat keuanganmu dengan DompetKu',
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 28),
-                    TextFormField(
-                      controller: _nameCtl,
-                      textCapitalization: TextCapitalization.words,
-                      textInputAction: TextInputAction.next,
-                      validator: validateNamaLengkap,
-                      decoration: const InputDecoration(
-                        labelText: 'Nama lengkap',
-                        prefixIcon: Icon(Icons.person_outline),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _emailCtl,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      validator: validateEmail,
-                      decoration: const InputDecoration(
-                        labelText: 'Email',
-                        prefixIcon: Icon(Icons.email_outlined),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    _passwordField(
-                      controller: _passwordCtl,
-                      label: 'Kata sandi',
-                      obscure: _obscure,
-                      onToggle: () => setState(() => _obscure = !_obscure),
-                      validator: validatePassword,
-                    ),
-                    const SizedBox(height: 16),
-                    _passwordField(
-                      controller: _confirmCtl,
-                      label: 'Konfirmasi kata sandi',
-                      obscure: _obscureConfirm,
-                      onToggle: () =>
-                          setState(() => _obscureConfirm = !_obscureConfirm),
-                      validator: (v) =>
-                          validateConfirmPassword(v, _passwordCtl.text),
-                      action: TextInputAction.done,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Minimal 8 karakter, mengandung huruf dan angka.',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 24),
-                    FilledButton(
-                      onPressed: loading ? null : _submit,
-                      child: loading
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2.5),
-                            )
-                          : const Text('Daftar'),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Text('Sudah punya akun?'),
-                        TextButton(
-                          onPressed: loading ? null : () => context.go('/login'),
-                          child: const Text('Masuk'),
+                          icon: const Icon(Icons.arrow_back_rounded),
                         ),
-                      ],
-                    ),
-                  ],
+                      ),
+                      const SizedBox(height: 10),
+                      const Text(
+                        'Buat Akun Baru',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.4,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Mulai catat keuanganmu dengan rapi & aman',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.85),
+                          fontSize: 13.5,
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      Container(
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? AppColors.darkSurface
+                              : AppColors.lightSurface,
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: AppColors.cardBorder(context),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(
+                                alpha: isDark ? 0.28 : 0.08,
+                              ),
+                              blurRadius: 28,
+                              offset: const Offset(0, 12),
+                            ),
+                          ],
+                        ),
+                        child: Form(
+                          key: _formKey,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              TextFormField(
+                                controller: _nameCtl,
+                                textCapitalization: TextCapitalization.words,
+                                textInputAction: TextInputAction.next,
+                                validator: validateNamaLengkap,
+                                decoration: const InputDecoration(
+                                  labelText: 'Nama lengkap',
+                                  hintText: 'Contoh: Budi Santoso',
+                                  prefixIcon: Icon(Icons.person_outline),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              TextFormField(
+                                controller: _emailCtl,
+                                keyboardType: TextInputType.emailAddress,
+                                textInputAction: TextInputAction.next,
+                                validator: validateEmail,
+                                decoration: const InputDecoration(
+                                  labelText: 'Email',
+                                  hintText: 'nama@email.com',
+                                  prefixIcon: Icon(Icons.email_outlined),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              _passwordField(
+                                controller: _passwordCtl,
+                                label: 'Kata sandi',
+                                obscure: _obscure,
+                                onToggle: () =>
+                                    setState(() => _obscure = !_obscure),
+                                validator: validatePassword,
+                                onChanged: (_) => setState(() {}),
+                              ),
+                              const SizedBox(height: 10),
+                              // Indikator syarat kata sandi secara langsung
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 6,
+                                children: [
+                                  _RulePill(
+                                    label: 'Min. 8 karakter',
+                                    met: hasLength,
+                                  ),
+                                  _RulePill(label: 'Huruf', met: hasLetter),
+                                  _RulePill(label: 'Angka', met: hasDigit),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              _passwordField(
+                                controller: _confirmCtl,
+                                label: 'Konfirmasi kata sandi',
+                                obscure: _obscureConfirm,
+                                onToggle: () => setState(
+                                  () => _obscureConfirm = !_obscureConfirm,
+                                ),
+                                validator: (v) =>
+                                    validateConfirmPassword(v, _passwordCtl.text),
+                                action: TextInputAction.done,
+                              ),
+                              const SizedBox(height: 22),
+                              FilledButton(
+                                onPressed: loading ? null : _submit,
+                                child: loading
+                                    ? const SizedBox(
+                                        width: 22,
+                                        height: 22,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.5,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : const Text('Daftar'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Sudah punya akun?',
+                            style: TextStyle(color: scheme.onSurfaceVariant),
+                          ),
+                          TextButton(
+                            onPressed:
+                                loading ? null : () => context.go('/login'),
+                            child: const Text('Masuk'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RulePill extends StatelessWidget {
+  final String label;
+  final bool met;
+
+  const _RulePill({required this.label, required this.met});
+
+  @override
+  Widget build(BuildContext context) {
+    final activeColor = AppColors.incomeColor(context);
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final color = met ? activeColor : muted;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: met
+            ? activeColor.withValues(alpha: 0.12)
+            : Theme.of(context).colorScheme.surfaceContainerHighest
+                .withValues(alpha: 0.4),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            met ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+            size: 14,
+            color: color,
+          ),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: met ? FontWeight.w700 : FontWeight.w500,
+              color: color,
+            ),
+          ),
+        ],
       ),
     );
   }

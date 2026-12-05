@@ -470,6 +470,15 @@ begin
 end;
 $$;
 
+-- ===================== 11B. HAK AKSES (GRANT) ROLE =====================
+grant usage on schema public to anon, authenticated;
+grant select, update on public.profil to authenticated;
+grant select, insert, update, delete on public.dompet to authenticated;
+grant select, insert, update, delete on public.kategori to authenticated;
+grant select, insert, update, delete on public.transaksi to authenticated;
+grant execute on function public.ambil_ringkasan_bulanan(int, int) to authenticated;
+grant execute on function public.ambil_arus_kas_harian(int, int) to authenticated;
+
 -- ===================== 12. KUERI VERIFIKASI =====================
 -- Jalankan kueri berikut SETELAH migrasi untuk memastikan semuanya benar.
 

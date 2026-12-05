@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Tampilan kosong dengan ikon + teks ajakan
+import '../core/theme/app_colors.dart';
+
+/// Tampilan kosong modern dengan lencana ikon bertingkat
 class EmptyState extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -20,38 +22,54 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: scheme.primaryContainer.withValues(alpha: 0.5),
+                color: scheme.primary.withValues(alpha: isDark ? 0.10 : 0.08),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 40, color: scheme.primary),
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: scheme.primary.withValues(alpha: isDark ? 0.18 : 0.14),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 34, color: scheme.primary),
+              ),
             ),
             const SizedBox(height: 16),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.2,
+                  ),
             ),
             const SizedBox(height: 6),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: TextStyle(color: scheme.onSurfaceVariant),
+              style: TextStyle(
+                color:
+                    isDark ? AppColors.darkMutedText : AppColors.lightMutedText,
+                height: 1.45,
+              ),
             ),
             if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
               FilledButton.tonal(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(156, 46),
+                ),
                 onPressed: onAction,
                 child: Text(actionLabel!),
               ),

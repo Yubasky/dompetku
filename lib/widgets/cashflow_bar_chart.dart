@@ -15,26 +15,29 @@ class CashflowBarChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final incomeColor = AppColors.incomeColor(context);
+    final expenseColor = AppColors.expenseColor(context);
     final maxValue = points.fold<double>(
       0,
       (m, p) => math.max(m, math.max(p.income, p.expense)),
     );
     final maxY = maxValue <= 0 ? 1.0 : maxValue * 1.2;
     final labelStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
-          fontSize: 10,
+          fontSize: 10.5,
+          fontWeight: FontWeight.w600,
         );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Row(
+        Row(
           children: [
-            _LegendDot(color: AppColors.income, label: 'Pemasukan'),
-            SizedBox(width: 16),
-            _LegendDot(color: AppColors.expense, label: 'Pengeluaran'),
+            _LegendDot(color: incomeColor, label: 'Pemasukan'),
+            const SizedBox(width: 16),
+            _LegendDot(color: expenseColor, label: 'Pengeluaran'),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         LayoutBuilder(
           builder: (context, constraints) {
             final width = math.max(constraints.maxWidth, points.length * 44.0);
@@ -50,6 +53,11 @@ class CashflowBarChart extends StatelessWidget {
                     gridData: FlGridData(
                       drawVerticalLine: false,
                       horizontalInterval: maxY / 4,
+                      getDrawingHorizontalLine: (value) => FlLine(
+                        color: AppColors.cardBorder(context),
+                        strokeWidth: 1,
+                        dashArray: [4, 4],
+                      ),
                     ),
                     borderData: FlBorderData(show: false),
                     barTouchData: BarTouchData(
@@ -76,7 +84,7 @@ class CashflowBarChart extends StatelessWidget {
                       leftTitles: AxisTitles(
                         sideTitles: SideTitles(
                           showTitles: true,
-                          reservedSize: 42,
+                          reservedSize: 44,
                           interval: maxY / 4,
                           getTitlesWidget: (value, meta) {
                             if (value == meta.max) return const SizedBox();
@@ -108,22 +116,22 @@ class CashflowBarChart extends StatelessWidget {
                       for (var i = 0; i < points.length; i++)
                         BarChartGroupData(
                           x: i,
-                          barsSpace: 3,
+                          barsSpace: 4,
                           barRods: [
                             BarChartRodData(
                               toY: points[i].income,
-                              color: AppColors.income,
-                              width: 8,
+                              color: incomeColor,
+                              width: 9,
                               borderRadius: const BorderRadius.vertical(
-                                top: Radius.circular(3),
+                                top: Radius.circular(4),
                               ),
                             ),
                             BarChartRodData(
                               toY: points[i].expense,
-                              color: AppColors.expense,
-                              width: 8,
+                              color: expenseColor,
+                              width: 9,
                               borderRadius: const BorderRadius.vertical(
-                                top: Radius.circular(3),
+                                top: Radius.circular(4),
                               ),
                             ),
                           ],
@@ -151,17 +159,19 @@ class _LegendDot extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 12,
-          height: 12,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(3),
-          ),
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 6),
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
+        Text(
+          label,
+          style: Theme.of(context)
+              .textTheme
+              .bodySmall
+              ?.copyWith(fontWeight: FontWeight.w600),
+        ),
       ],
     );
   }
 }
-

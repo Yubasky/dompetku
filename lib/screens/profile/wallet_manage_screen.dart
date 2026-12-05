@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/icon_map.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/app_refresh.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/snackbar_helper.dart';
@@ -14,8 +15,8 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/loading_view.dart';
+import '../../widgets/responsive_body.dart';
 
-/// Hasil dialog dompet
 class _WalletForm {
   final String name;
   final String iconName;
@@ -88,10 +89,11 @@ class WalletManageScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.watch<WalletProvider>();
     final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     Widget body;
     if (provider.state == LoadState.loading && provider.wallets.isEmpty) {
-      body = const LoadingView();
+      body = const LoadingView(message: 'Memuat daftar dompet...');
     } else if (provider.state == LoadState.error && provider.wallets.isEmpty) {
       body = ErrorView(
         message: provider.error ?? 'Terjadi kesalahan.',
@@ -112,17 +114,38 @@ class WalletManageScreen extends StatelessWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
           itemCount: provider.wallets.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 8),
+          separatorBuilder: (_, _) => const SizedBox(height: 10),
           itemBuilder: (context, i) {
             final w = provider.wallets[i];
             return Card(
               child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: scheme.primaryContainer,
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                leading: Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: scheme.primary.withValues(alpha: isDark ? 0.18 : 0.12),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                   child: Icon(getIconData(w.iconName), color: scheme.primary),
                 ),
-                title: Text(w.name),
-                subtitle: Text(formatRupiah(w.balance)),
+                title: Text(
+                  w.name,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: Text(
+                  formatRupiah(w.balance),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: w.balance < 0
+                        ? AppColors.expenseColor(context)
+                        : (isDark
+                            ? AppColors.darkMutedText
+                            : AppColors.lightMutedText),
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -133,7 +156,10 @@ class WalletManageScreen extends StatelessWidget {
                     ),
                     IconButton(
                       tooltip: 'Hapus dompet',
-                      icon: Icon(Icons.delete_outline, color: scheme.error),
+                      icon: Icon(
+                        Icons.delete_outline_rounded,
+                        color: AppColors.expenseColor(context),
+                      ),
                       onPressed: () => _delete(context, w),
                     ),
                   ],
@@ -146,11 +172,14 @@ class WalletManageScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Kelola Dompet')),
-      body: body,
+      appBar: AppBar(title: const ResponsiveBody(child: Text('Kelola Dompet'))),
+      body: ResponsiveBody(child: body),
       floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: AppColors.emerald,
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         onPressed: () => _openForm(context),
-        icon: const Icon(Icons.add),
+        icon: const Icon(Icons.add_rounded),
         label: const Text('Tambah dompet'),
       ),
     );
@@ -206,7 +235,7 @@ class _WalletDialogState extends State<_WalletDialog> {
                   : null,
             ),
             const SizedBox(height: 8),
-            const Text('Ikon'),
+            const Text('Pilih ikon', style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -221,11 +250,14 @@ class _WalletDialogState extends State<_WalletDialog> {
                       height: 48,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(12),
-                        color: key == _icon ? scheme.primaryContainer : null,
+                        color: key == _icon
+                            ? scheme.primary.withValues(alpha: 0.14)
+                            : null,
                         border: Border.all(
                           color: key == _icon
                               ? scheme.primary
-                              : scheme.outlineVariant,
+                              : AppColors.cardBorder(context),
+                          width: key == _icon ? 2 : 1,
                         ),
                       ),
                       child: Icon(

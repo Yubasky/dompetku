@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/theme/app_colors.dart';
 import '../core/utils/formatters.dart';
 
-/// Header tanggal di riwayat + subtotal harian (pemasukan - pengeluaran)
+/// Header tanggal di riwayat + pill subtotal harian (pemasukan - pengeluaran)
 class DateHeader extends StatelessWidget {
   final DateTime date;
   final double subtotal;
@@ -12,24 +12,43 @@ class DateHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = subtotal >= 0 ? AppColors.income : AppColors.expense;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final color = subtotal >= 0
+        ? AppColors.incomeColor(context)
+        : AppColors.expenseColor(context);
     final sign = subtotal > 0 ? '+' : (subtotal < 0 ? '-' : '');
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 14, 4, 6),
+      padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
       child: Row(
         children: [
           Expanded(
             child: Text(
               formatTanggalLengkap(date),
-              style: Theme.of(context)
-                  .textTheme
-                  .labelLarge
-                  ?.copyWith(fontWeight: FontWeight.w700),
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: isDark
+                    ? AppColors.darkMutedText
+                    : AppColors.lightMutedText,
+              ),
             ),
           ),
-          Text(
-            '$sign${formatRupiah(subtotal.abs())}',
-            style: TextStyle(color: color, fontWeight: FontWeight.w600),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: isDark ? 0.16 : 0.10),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              '$sign${formatRupiah(subtotal.abs())}',
+              style: TextStyle(
+                color: color,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
           ),
         ],
       ),

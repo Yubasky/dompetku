@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/app_refresh.dart';
 import '../../providers/auth_provider.dart';
 
-/// Kerangka navigasi: BottomAppBar + FAB tengah, state tab dipertahankan
+/// Kerangka navigasi: BottomAppBar modern + FAB gradien tengah, state tab dipertahankan
 class MainShell extends StatefulWidget {
   final StatefulNavigationShell navigationShell;
 
@@ -38,47 +39,85 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final current = widget.navigationShell.currentIndex;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
+      extendBody: true,
       body: widget.navigationShell,
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'Tambah transaksi',
-        onPressed: () => context.push('/transaksi/tambah'),
-        child: const Icon(Icons.add),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      bottomNavigationBar: BottomAppBar(
-        shape: const CircularNotchedRectangle(),
-        notchMargin: 8,
-        padding: EdgeInsets.zero,
-        child: Row(
-          children: [
-            _NavItem(
-              icon: Icons.home_rounded,
-              label: 'Beranda',
-              selected: current == 0,
-              onTap: () => _goTo(0),
-            ),
-            _NavItem(
-              icon: Icons.receipt_long_rounded,
-              label: 'Riwayat',
-              selected: current == 1,
-              onTap: () => _goTo(1),
-            ),
-            const SizedBox(width: 72),
-            _NavItem(
-              icon: Icons.pie_chart_rounded,
-              label: 'Statistik',
-              selected: current == 2,
-              onTap: () => _goTo(2),
-            ),
-            _NavItem(
-              icon: Icons.person_rounded,
-              label: 'Profil',
-              selected: current == 3,
-              onTap: () => _goTo(3),
+      floatingActionButton: Container(
+        width: 58,
+        height: 58,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: AppColors.heroGradient,
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.emerald.withValues(alpha: 0.40),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
             ),
           ],
+        ),
+        child: FloatingActionButton(
+          tooltip: 'Tambah transaksi',
+          elevation: 0,
+          backgroundColor: Colors.transparent,
+          foregroundColor: Colors.white,
+          onPressed: () => context.push('/transaksi/tambah'),
+          child: const Icon(Icons.add_rounded, size: 30),
+        ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.06),
+              blurRadius: 18,
+              offset: const Offset(0, -4),
+            ),
+          ],
+        ),
+        child: BottomAppBar(
+          height: 66,
+          color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
+          surfaceTintColor: Colors.transparent,
+          shape: const CircularNotchedRectangle(),
+          notchMargin: 8,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Row(
+            children: [
+              _NavItem(
+                icon: Icons.home_outlined,
+                activeIcon: Icons.home_rounded,
+                label: 'Beranda',
+                selected: current == 0,
+                onTap: () => _goTo(0),
+              ),
+              _NavItem(
+                icon: Icons.receipt_long_outlined,
+                activeIcon: Icons.receipt_long_rounded,
+                label: 'Riwayat',
+                selected: current == 1,
+                onTap: () => _goTo(1),
+              ),
+              const SizedBox(width: 68),
+              _NavItem(
+                icon: Icons.pie_chart_outline_rounded,
+                activeIcon: Icons.pie_chart_rounded,
+                label: 'Statistik',
+                selected: current == 2,
+                onTap: () => _goTo(2),
+              ),
+              _NavItem(
+                icon: Icons.person_outline_rounded,
+                activeIcon: Icons.person_rounded,
+                label: 'Profil',
+                selected: current == 3,
+                onTap: () => _goTo(3),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -87,12 +126,14 @@ class _MainShellState extends State<MainShell> {
 
 class _NavItem extends StatelessWidget {
   final IconData icon;
+  final IconData activeIcon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
   const _NavItem({
     required this.icon,
+    required this.activeIcon,
     required this.label,
     required this.selected,
     required this.onTap,
@@ -101,20 +142,42 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final color = selected ? scheme.primary : scheme.onSurfaceVariant;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final color = selected
+        ? scheme.primary
+        : (isDark ? AppColors.darkMutedText : AppColors.lightMutedText);
+
     return Expanded(
       child: Semantics(
         button: true,
         selected: selected,
         label: label,
         child: InkWell(
+          borderRadius: BorderRadius.circular(14),
           onTap: onTap,
           child: SizedBox(
             height: 56,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, color: color),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? scheme.primary.withValues(alpha: 0.14)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Icon(
+                    selected ? activeIcon : icon,
+                    color: color,
+                    size: 22,
+                  ),
+                ),
                 const SizedBox(height: 2),
                 Text(
                   label,
@@ -123,7 +186,7 @@ class _NavItem extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 11,
                     color: color,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
                   ),
                 ),
               ],
@@ -134,4 +197,3 @@ class _NavItem extends StatelessWidget {
     );
   }
 }
-

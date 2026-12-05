@@ -11,6 +11,8 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/month_year_picker.dart';
+import '../../widgets/responsive_body.dart';
+import '../../widgets/summary_card.dart';
 
 class StatisticsScreen extends StatelessWidget {
   const StatisticsScreen({super.key});
@@ -22,7 +24,7 @@ class StatisticsScreen extends StatelessWidget {
     Widget body;
     if ((stats.state == LoadState.idle || stats.state == LoadState.loading) &&
         !stats.hasData) {
-      body = const LoadingView();
+      body = const LoadingView(message: 'Menyiapkan statistik...');
     } else if (stats.state == LoadState.error && !stats.hasData) {
       body = ErrorView(
         message: stats.error ?? 'Terjadi kesalahan.',
@@ -48,35 +50,83 @@ class StatisticsScreen extends StatelessWidget {
       );
     } else {
       final expenses = stats.summary.expenseCategories;
+      final net = stats.summary.net;
+      final netColor = net >= 0
+          ? AppColors.incomeColor(context)
+          : AppColors.expenseColor(context);
+
       body = RefreshIndicator(
         onRefresh: stats.load,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 108),
           children: [
             Row(
               children: [
                 Expanded(
-                  child: _TotalBox(
-                    label: 'Pemasukan',
+                  child: SummaryCard(
+                    title: 'Pemasukan',
                     amount: stats.summary.totalIncome,
-                    color: AppColors.income,
+                    icon: Icons.south_west_rounded,
+                    color: AppColors.incomeColor(context),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _TotalBox(
-                    label: 'Pengeluaran',
+                  child: SummaryCard(
+                    title: 'Pengeluaran',
                     amount: stats.summary.totalExpense,
-                    color: AppColors.expense,
+                    icon: Icons.north_east_rounded,
+                    color: AppColors.expenseColor(context),
                   ),
                 ),
               ],
             ),
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: netColor.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        net >= 0
+                            ? Icons.trending_up_rounded
+                            : Icons.trending_down_rounded,
+                        size: 18,
+                        color: netColor,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Text(
+                        'Selisih Arus Kas',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    Text(
+                      '${net >= 0 ? '+' : '-'}${formatRupiah(net.abs())}',
+                      style: TextStyle(
+                        color: netColor,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 15.5,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
             const SizedBox(height: 16),
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -104,7 +154,7 @@ class StatisticsScreen extends StatelessWidget {
             const SizedBox(height: 16),
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -126,7 +176,8 @@ class StatisticsScreen extends StatelessWidget {
                           ),
                           segments: const [
                             ButtonSegment(value: false, label: Text('Harian')),
-                            ButtonSegment(value: true, label: Text('Mingguan')),
+                            ButtonSegment(
+                                value: true, label: Text('Mingguan')),
                           ],
                           selected: {stats.weekly},
                           onSelectionChanged: (s) => stats.setWeekly(s.first),
@@ -145,12 +196,14 @@ class StatisticsScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Statistik')),
-      body: Column(
-        children: [
-          _PeriodSelector(stats: stats),
-          Expanded(child: body),
-        ],
+      appBar: AppBar(title: const ResponsiveBody(child: Text('Statistik'))),
+      body: ResponsiveBody(
+        child: Column(
+          children: [
+            _PeriodSelector(stats: stats),
+            Expanded(child: body),
+          ],
+        ),
       ),
     );
   }
@@ -164,76 +217,47 @@ class _PeriodSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = formatBulanTahun(DateTime(stats.year, stats.month));
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          IconButton(
-            tooltip: 'Bulan sebelumnya',
-            onPressed: stats.previousMonth,
-            icon: const Icon(Icons.chevron_left),
-          ),
-          TextButton.icon(
-            onPressed: () async {
-              final picked = await showMonthYearPicker(
-                context,
-                year: stats.year,
-                month: stats.month,
-              );
-              if (picked != null) {
-                await stats.setPeriod(picked.year, picked.month);
-              }
-            },
-            icon: const Icon(Icons.calendar_month),
-            label: Text(
-              label,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-            ),
-          ),
-          IconButton(
-            tooltip: 'Bulan berikutnya',
-            onPressed: stats.nextMonth,
-            icon: const Icon(Icons.chevron_right),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TotalBox extends StatelessWidget {
-  final String label;
-  final double amount;
-  final Color color;
-
-  const _TotalBox({
-    required this.label,
-    required this.amount,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.cardBorder(context)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(label, style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: 6),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                formatRupiah(amount),
-                style: TextStyle(
-                  color: color,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 17,
-                ),
+            IconButton(
+              tooltip: 'Bulan sebelumnya',
+              onPressed: stats.previousMonth,
+              icon: const Icon(Icons.chevron_left_rounded),
+            ),
+            TextButton.icon(
+              onPressed: () async {
+                final picked = await showMonthYearPicker(
+                  context,
+                  year: stats.year,
+                  month: stats.month,
+                );
+                if (picked != null) {
+                  await stats.setPeriod(picked.year, picked.month);
+                }
+              },
+              icon: const Icon(Icons.calendar_month_rounded, size: 18),
+              label: Text(
+                label,
+                style:
+                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
               ),
+            ),
+            IconButton(
+              tooltip: 'Bulan berikutnya',
+              onPressed: stats.nextMonth,
+              icon: const Icon(Icons.chevron_right_rounded),
             ),
           ],
         ),

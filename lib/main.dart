@@ -13,20 +13,26 @@ import 'providers/theme_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await initializeDateFormatting('id_ID');
-  Intl.defaultLocale = 'id_ID';
+  try {
+    await initializeDateFormatting('id_ID');
+    Intl.defaultLocale = 'id_ID';
 
-  final configError = await _initBackend();
-  if (configError != null) {
-    runApp(ConfigErrorApp(message: configError));
-    return;
+    final configError = await _initBackend();
+    if (configError != null) {
+      runApp(ConfigErrorApp(message: configError));
+      return;
+    }
+
+    final themeProvider = ThemeProvider();
+    await themeProvider.load();
+    final authProvider = AuthProvider();
+
+    runApp(
+      DompetKuApp(authProvider: authProvider, themeProvider: themeProvider),
+    );
+  } catch (e) {
+    runApp(ConfigErrorApp(message: 'Gagal memulai aplikasi:\n$e'));
   }
-
-  final themeProvider = ThemeProvider();
-  await themeProvider.load();
-  final authProvider = AuthProvider();
-
-  runApp(DompetKuApp(authProvider: authProvider, themeProvider: themeProvider));
 }
 
 /// Muat `.env` lalu inisialisasi Supabase. Mengembalikan pesan error bila gagal.

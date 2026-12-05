@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/app_refresh.dart';
 import '../../core/utils/color_utils.dart';
 import '../../core/utils/formatters.dart';
@@ -20,6 +21,7 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/month_year_picker.dart';
+import '../../widgets/responsive_body.dart';
 import '../../widgets/transaction_tile.dart';
 
 /// Penanda header tanggal di daftar riwayat
@@ -65,6 +67,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   void _onSearchChanged(String value) {
+    setState(() {});
     _debounce?.cancel();
     _debounce = Timer(
       const Duration(milliseconds: AppConstants.searchDebounceMs),
@@ -103,6 +106,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   void _resetFilter(TransactionProvider tx) {
     _searchCtl.clear();
+    setState(() {});
     tx.resetFilter();
   }
 
@@ -156,7 +160,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     if ((tx.historyState == LoadState.idle ||
             tx.historyState == LoadState.loading) &&
         tx.items.isEmpty) {
-      list = const LoadingView();
+      list = const LoadingView(message: 'Memuat riwayat transaksi...');
     } else if (tx.historyState == LoadState.error && tx.items.isEmpty) {
       list = ErrorView(
         message: tx.historyError ?? 'Terjadi kesalahan.',
@@ -171,7 +175,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
             SizedBox(
               height: 360,
               child: EmptyState(
-                icon: Icons.search_off_rounded,
+                icon: tx.hasActiveFilter
+                    ? Icons.search_off_rounded
+                    : Icons.receipt_long_outlined,
                 title: tx.hasActiveFilter
                     ? 'Tidak ada hasil'
                     : 'Belum ada transaksi',
@@ -192,7 +198,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         child: ListView.builder(
           controller: _scrollCtl,
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 108),
           itemCount: rows.length + 1,
           itemBuilder: (context, index) {
             if (index == rows.length) {
@@ -210,7 +216,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             }
             final t = row as TransactionModel;
             return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: 10),
               child: Dismissible(
                 key: ValueKey(t.id),
                 direction: DismissDirection.endToStart,
@@ -220,10 +226,23 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   alignment: Alignment.centerRight,
                   padding: const EdgeInsets.only(right: 24),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.error,
-                    borderRadius: BorderRadius.circular(18),
+                    color: AppColors.expenseColor(context),
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Icon(Icons.delete_outline, color: Colors.white),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Hapus',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      SizedBox(width: 8),
+                      Icon(Icons.delete_outline_rounded, color: Colors.white),
+                    ],
+                  ),
                 ),
                 child: TransactionTile(
                   transaction: t,
@@ -237,41 +256,45 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Riwayat')),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: TextField(
-              controller: _searchCtl,
-              onChanged: _onSearchChanged,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: 'Cari catatan atau kategori',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _searchCtl.text.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: 'Hapus pencarian',
-                        icon: const Icon(Icons.close),
-                        onPressed: () {
-                          _searchCtl.clear();
-                          _debounce?.cancel();
-                          tx.setSearch('');
-                          setState(() {});
-                        },
-                      ),
+      appBar: AppBar(
+        title: const ResponsiveBody(child: Text('Riwayat Transaksi')),
+      ),
+      body: ResponsiveBody(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: TextField(
+                controller: _searchCtl,
+                onChanged: _onSearchChanged,
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  hintText: 'Cari catatan atau kategori...',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: _searchCtl.text.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: 'Hapus pencarian',
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: () {
+                            _searchCtl.clear();
+                            _debounce?.cancel();
+                            tx.setSearch('');
+                            setState(() {});
+                          },
+                        ),
+                ),
               ),
             ),
-          ),
-          _FilterBar(
-            tx: tx,
-            onPickMonth: () => _pickMonth(tx),
-            onPickCategory: () => _pickCategory(tx),
-            onReset: () => _resetFilter(tx),
-          ),
-          Expanded(child: list),
-        ],
+            _FilterBar(
+              tx: tx,
+              onPickMonth: () => _pickMonth(tx),
+              onPickCategory: () => _pickCategory(tx),
+              onReset: () => _resetFilter(tx),
+            ),
+            Expanded(child: list),
+          ],
+        ),
       ),
     );
   }
@@ -307,7 +330,7 @@ class _FilterBar extends StatelessWidget {
           child: Row(
             children: [
               ActionChip(
-                avatar: const Icon(Icons.calendar_month, size: 18),
+                avatar: const Icon(Icons.calendar_month_rounded, size: 17),
                 label: Text(monthLabel),
                 onPressed: onPickMonth,
               ),
@@ -331,7 +354,7 @@ class _FilterBar extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               ActionChip(
-                avatar: const Icon(Icons.category_outlined, size: 18),
+                avatar: const Icon(Icons.category_outlined, size: 17),
                 label: const Text('Kategori'),
                 onPressed: onPickCategory,
               ),
@@ -339,7 +362,7 @@ class _FilterBar extends StatelessWidget {
                 const SizedBox(width: 8),
                 TextButton.icon(
                   onPressed: onReset,
-                  icon: const Icon(Icons.filter_alt_off, size: 18),
+                  icon: const Icon(Icons.filter_alt_off_rounded, size: 17),
                   label: const Text('Reset'),
                 ),
               ],
@@ -350,11 +373,12 @@ class _FilterBar extends StatelessWidget {
             tx.filterCategoryId != null ||
             tx.search.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
             child: Align(
               alignment: Alignment.centerLeft,
               child: Wrap(
                 spacing: 8,
+                runSpacing: 6,
                 children: [
                   if (typeLabel != null)
                     InputChip(
@@ -381,7 +405,6 @@ class _FilterBar extends StatelessWidget {
   }
 }
 
-/// Hasil pilihan bottom sheet (category null = semua kategori)
 class _CategoryChoice {
   final Category? category;
 
@@ -407,20 +430,21 @@ class _CategorySheet extends StatelessWidget {
       maxChildSize: 0.9,
       builder: (context, controller) => ListView(
         controller: controller,
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         children: [
           Text(
-            'Pilih kategori',
+            'Pilih Kategori',
             style: Theme.of(context)
                 .textTheme
                 .titleMedium
                 ?.copyWith(fontWeight: FontWeight.w800),
           ),
+          const SizedBox(height: 8),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.all_inclusive),
+            leading: const Icon(Icons.all_inclusive_rounded),
             title: const Text('Semua kategori'),
-            trailing: selectedId == null ? const Icon(Icons.check) : null,
+            trailing: selectedId == null ? const Icon(Icons.check_rounded) : null,
             onTap: () => Navigator.of(context).pop(const _CategoryChoice(null)),
           ),
           _section(context, 'Pengeluaran', expense),
@@ -436,12 +460,18 @@ class _CategorySheet extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 12, bottom: 4),
-          child: Text(title, style: Theme.of(context).textTheme.labelLarge),
+          padding: const EdgeInsets.only(top: 14, bottom: 8),
+          child: Text(
+            title,
+            style: Theme.of(context)
+                .textTheme
+                .labelLarge
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
         ),
         Wrap(
           spacing: 8,
-          runSpacing: 4,
+          runSpacing: 6,
           children: [
             for (final c in list)
               ChoiceChip(
