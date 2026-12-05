@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/l10n/app_strings.dart';
 import '../core/theme/app_colors.dart';
 import '../core/utils/formatters.dart';
 
@@ -27,6 +28,7 @@ class _BalanceCardState extends State<BalanceCard> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final s = S.of(context);
     final showCashflow =
         widget.monthlyIncome != null && widget.monthlyExpense != null;
 
@@ -37,7 +39,9 @@ class _BalanceCardState extends State<BalanceCard> {
         gradient: AppColors.adaptiveHero(context),
         boxShadow: [
           BoxShadow(
-            color: AppColors.emerald.withValues(alpha: isDark ? 0.24 : 0.30),
+            color: AppColors.accentColor(context).withValues(
+              alpha: isDark ? 0.24 : 0.30,
+            ),
             blurRadius: 24,
             offset: const Offset(0, 10),
           ),
@@ -92,10 +96,10 @@ class _BalanceCardState extends State<BalanceCard> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'Total Saldo',
-                          style: TextStyle(
+                          s.totalBalance,
+                          style: const TextStyle(
                             color: Colors.white70,
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
@@ -150,7 +154,7 @@ class _BalanceCardState extends State<BalanceCard> {
                         children: [
                           Expanded(
                             child: _MiniFlowItem(
-                              label: 'Pemasukan',
+                              label: s.income,
                               amount: _hidden
                                   ? 'Rp •••••'
                                   : formatRupiah(widget.monthlyIncome!),
@@ -166,7 +170,7 @@ class _BalanceCardState extends State<BalanceCard> {
                           ),
                           Expanded(
                             child: _MiniFlowItem(
-                              label: 'Pengeluaran',
+                              label: s.expense,
                               amount: _hidden
                                   ? 'Rp •••••'
                                   : formatRupiah(widget.monthlyExpense!),

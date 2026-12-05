@@ -14,7 +14,7 @@ import 'providers/theme_provider.dart';
 import 'providers/transaction_provider.dart';
 import 'providers/wallet_provider.dart';
 
-/// Root aplikasi: MaterialApp.router + semua provider
+/// Root aplikasi: MaterialApp.router + semua provider + tema/font/bahasa dinamis
 class DompetKuApp extends StatefulWidget {
   final AuthProvider authProvider;
   final ThemeProvider themeProvider;
@@ -54,17 +54,37 @@ class _DompetKuAppState extends State<DompetKuApp> {
         builder: (context, theme, _) => MaterialApp.router(
           title: AppConstants.appName,
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
+          theme: AppTheme.build(
+            brightness: Brightness.light,
+            preset: theme.preset,
+            font: theme.font,
+          ),
+          darkTheme: AppTheme.build(
+            brightness: Brightness.dark,
+            preset: theme.preset,
+            font: theme.font,
+          ),
           themeMode: theme.mode,
           routerConfig: _router,
-          locale: const Locale('id', 'ID'),
-          supportedLocales: const [Locale('id', 'ID')],
+          locale: theme.locale,
+          supportedLocales: const [
+            Locale('id', 'ID'),
+            Locale('en', 'US'),
+          ],
           localizationsDelegates: const [
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
+          builder: (context, child) {
+            final media = MediaQuery.of(context);
+            return MediaQuery(
+              data: media.copyWith(
+                textScaler: TextScaler.linear(theme.fontScale.scale),
+              ),
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
         ),
       ),
     );

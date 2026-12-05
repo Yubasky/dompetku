@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/app_refresh.dart';
 import '../../providers/auth_provider.dart';
@@ -40,6 +41,8 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     final current = widget.navigationShell.currentIndex;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final s = S.of(context);
+    final accent = AppColors.accentColor(context);
 
     return Scaffold(
       extendBody: true,
@@ -49,17 +52,17 @@ class _MainShellState extends State<MainShell> {
         height: 58,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: AppColors.heroGradient,
+          gradient: AppColors.adaptiveHero(context),
           boxShadow: [
             BoxShadow(
-              color: AppColors.emerald.withValues(alpha: 0.40),
+              color: accent.withValues(alpha: 0.40),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),
           ],
         ),
         child: FloatingActionButton(
-          tooltip: 'Tambah transaksi',
+          tooltip: s.addTransaction,
           elevation: 0,
           backgroundColor: Colors.transparent,
           foregroundColor: Colors.white,
@@ -90,14 +93,14 @@ class _MainShellState extends State<MainShell> {
               _NavItem(
                 icon: Icons.home_outlined,
                 activeIcon: Icons.home_rounded,
-                label: 'Beranda',
+                label: s.navHome,
                 selected: current == 0,
                 onTap: () => _goTo(0),
               ),
               _NavItem(
                 icon: Icons.receipt_long_outlined,
                 activeIcon: Icons.receipt_long_rounded,
-                label: 'Riwayat',
+                label: s.navHistory,
                 selected: current == 1,
                 onTap: () => _goTo(1),
               ),
@@ -105,14 +108,14 @@ class _MainShellState extends State<MainShell> {
               _NavItem(
                 icon: Icons.pie_chart_outline_rounded,
                 activeIcon: Icons.pie_chart_rounded,
-                label: 'Statistik',
+                label: s.navStats,
                 selected: current == 2,
                 onTap: () => _goTo(2),
               ),
               _NavItem(
                 icon: Icons.person_outline_rounded,
                 activeIcon: Icons.person_rounded,
-                label: 'Profil',
+                label: s.navProfile,
                 selected: current == 3,
                 onTap: () => _goTo(3),
               ),

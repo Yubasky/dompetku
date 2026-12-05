@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/app_refresh.dart';
 import '../../core/utils/color_utils.dart';
@@ -155,6 +156,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget build(BuildContext context) {
     final tx = context.watch<TransactionProvider>();
     final rows = _buildRows(tx.items);
+    final s = S.of(context);
 
     Widget list;
     if ((tx.historyState == LoadState.idle ||
@@ -257,7 +259,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const ResponsiveBody(child: Text('Riwayat Transaksi')),
+        title: ResponsiveBody(child: Text(s.historyTitle)),
       ),
       body: ResponsiveBody(
         child: Column(
@@ -269,7 +271,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 onChanged: _onSearchChanged,
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
-                  hintText: 'Cari catatan atau kategori...',
+                  hintText: s.searchHint,
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: _searchCtl.text.isEmpty
                       ? null
@@ -315,11 +317,12 @@ class _FilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
     final monthLabel = formatBulanTahun(DateTime(tx.filterYear, tx.filterMonth));
     final typeLabel = tx.filterType == AppConstants.typeIncome
-        ? 'Masuk'
+        ? s.incomeShort
         : tx.filterType == AppConstants.typeExpense
-            ? 'Keluar'
+            ? s.expenseShort
             : null;
 
     return Column(
@@ -336,26 +339,26 @@ class _FilterBar extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               ChoiceChip(
-                label: const Text('Semua'),
+                label: Text(s.all),
                 selected: tx.filterType == null,
                 onSelected: (_) => tx.setType(null),
               ),
               const SizedBox(width: 8),
               ChoiceChip(
-                label: const Text('Masuk'),
+                label: Text(s.incomeShort),
                 selected: tx.filterType == AppConstants.typeIncome,
                 onSelected: (_) => tx.setType(AppConstants.typeIncome),
               ),
               const SizedBox(width: 8),
               ChoiceChip(
-                label: const Text('Keluar'),
+                label: Text(s.expenseShort),
                 selected: tx.filterType == AppConstants.typeExpense,
                 onSelected: (_) => tx.setType(AppConstants.typeExpense),
               ),
               const SizedBox(width: 8),
               ActionChip(
                 avatar: const Icon(Icons.category_outlined, size: 17),
-                label: const Text('Kategori'),
+                label: Text(s.category),
                 onPressed: onPickCategory,
               ),
               if (tx.hasActiveFilter) ...[
@@ -363,7 +366,7 @@ class _FilterBar extends StatelessWidget {
                 TextButton.icon(
                   onPressed: onReset,
                   icon: const Icon(Icons.filter_alt_off_rounded, size: 17),
-                  label: const Text('Reset'),
+                  label: Text(s.reset),
                 ),
               ],
             ],

@@ -15,6 +15,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
     await initializeDateFormatting('id_ID');
+    await initializeDateFormatting('en_US');
     Intl.defaultLocale = 'id_ID';
 
     final configError = await _initBackend();

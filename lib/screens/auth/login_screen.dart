@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/snackbar_helper.dart';
 import '../../core/utils/validators.dart';
@@ -44,6 +45,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final loading = context.watch<AuthProvider>().isLoading;
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final s = S.of(context);
 
     return Scaffold(
       body: Stack(
@@ -131,10 +133,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         ],
                       ),
                       const SizedBox(height: 14),
-                      const Text(
-                        'Selamat Datang Kembali',
+                      Text(
+                        s.welcomeBack,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
@@ -142,7 +144,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Masuk untuk memantau saldo & arus kas harianmu',
+                        s.loginSubtitle,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.85),
@@ -177,7 +179,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text(
-                                'Masuk ke Akun',
+                                s.loginTitle,
                                 style: Theme.of(context)
                                     .textTheme
                                     .titleMedium
@@ -190,10 +192,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                 autofillHints: const [AutofillHints.email],
                                 textInputAction: TextInputAction.next,
                                 validator: validateEmail,
-                                decoration: const InputDecoration(
-                                  labelText: 'Email',
+                                decoration: InputDecoration(
+                                  labelText: s.email,
                                   hintText: 'nama@email.com',
-                                  prefixIcon: Icon(Icons.email_outlined),
+                                  prefixIcon: const Icon(Icons.email_outlined),
                                 ),
                               ),
                               const SizedBox(height: 16),
@@ -207,7 +209,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ? 'Kata sandi tidak boleh kosong'
                                     : null,
                                 decoration: InputDecoration(
-                                  labelText: 'Kata sandi',
+                                  labelText: s.password,
                                   prefixIcon: const Icon(Icons.lock_outline),
                                   suffixIcon: IconButton(
                                     tooltip: _obscure
@@ -235,7 +237,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                           color: Colors.white,
                                         ),
                                       )
-                                    : const Text('Masuk'),
+                                    : Text(s.signIn),
                               ),
                             ],
                           ),
@@ -246,13 +248,13 @@ class _LoginScreenState extends State<LoginScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            'Belum punya akun?',
+                            s.noAccount,
                             style: TextStyle(color: scheme.onSurfaceVariant),
                           ),
                           TextButton(
                             onPressed:
                                 loading ? null : () => context.go('/register'),
-                            child: const Text('Daftar sekarang'),
+                            child: Text(s.registerNow),
                           ),
                         ],
                       ),

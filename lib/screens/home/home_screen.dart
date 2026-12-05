@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/app_refresh.dart';
 import '../../providers/load_state.dart';
@@ -21,14 +22,6 @@ import '../../widgets/wallet_card.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  String _greeting() {
-    final hour = DateTime.now().hour;
-    if (hour < 11) return 'Selamat pagi';
-    if (hour < 15) return 'Selamat siang';
-    if (hour < 19) return 'Selamat sore';
-    return 'Selamat malam';
-  }
-
   @override
   Widget build(BuildContext context) {
     final wallets = context.watch<WalletProvider>();
@@ -36,6 +29,7 @@ class HomeScreen extends StatelessWidget {
     final profile = context.watch<ProfileProvider>();
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final s = S.of(context);
 
     final firstLoad = (tx.homeState == LoadState.idle ||
             tx.homeState == LoadState.loading) &&
@@ -74,8 +68,8 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 22),
               _SectionTitle(
-                title: 'Dompet Saya',
-                actionLabel: 'Kelola',
+                title: s.myWallets,
+                actionLabel: s.manage,
                 onAction: () => context.push('/dompet'),
               ),
               const SizedBox(height: 10),
@@ -107,8 +101,8 @@ class HomeScreen extends StatelessWidget {
                 ),
               const SizedBox(height: 22),
               _SectionTitle(
-                title: 'Transaksi Terbaru',
-                actionLabel: 'Lihat semua',
+                title: s.recentTransactions,
+                actionLabel: s.seeAll,
                 onAction: () => context.go('/history'),
               ),
               const SizedBox(height: 10),
@@ -118,10 +112,9 @@ class HomeScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: EmptyState(
                       icon: Icons.receipt_long_outlined,
-                      title: 'Belum ada transaksi',
-                      message:
-                          'Ketuk tombol + di bawah untuk mencatat pemasukan atau pengeluaran pertamamu.',
-                      actionLabel: 'Catat sekarang',
+                      title: s.noTransactions,
+                      message: s.emptyTxHomeMsg,
+                      actionLabel: s.recordNow,
                       onAction: () => context.push('/transaksi/tambah'),
                     ),
                   ),
@@ -177,7 +170,7 @@ class HomeScreen extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      _greeting(),
+                      s.greeting(DateTime.now().hour),
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,

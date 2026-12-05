@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/rupiah_input_formatter.dart';
@@ -23,10 +24,11 @@ class ProfileScreen extends StatelessWidget {
 
   Future<void> _editName(BuildContext context, ProfileProvider profile) async {
     final messenger = ScaffoldMessenger.of(context);
+    final s = S.of(context);
     final name = await showInputDialog(
       context,
-      title: 'Ubah nama',
-      label: 'Nama lengkap',
+      title: s.t('Ubah nama', 'Edit name'),
+      label: s.fullName,
       initialValue: profile.fullName,
       validator: validateNamaLengkap,
     );
@@ -34,43 +36,52 @@ class ProfileScreen extends StatelessWidget {
     final ok = await profile.updateName(name);
     AppSnack.showOn(
       messenger,
-      ok ? 'Nama diperbarui' : (profile.actionError ?? 'Gagal menyimpan.'),
+      ok
+          ? s.t('Nama diperbarui', 'Name updated')
+          : (profile.actionError ?? s.t('Gagal menyimpan.', 'Failed to save.')),
       error: !ok,
     );
   }
 
   Future<void> _editBudget(BuildContext context, ProfileProvider profile) async {
     final messenger = ScaffoldMessenger.of(context);
+    final s = S.of(context);
     final initial = profile.monthlyBudget > 0
         ? formatRupiah(profile.monthlyBudget).replaceAll(RegExp(r'[^0-9.]'), '')
         : '';
     final result = await showInputDialog(
       context,
-      title: 'Batas anggaran bulanan',
-      label: 'Nominal (0 untuk menonaktifkan)',
+      title: s.t('Batas anggaran bulanan', 'Monthly budget limit'),
+      label: s.t('Nominal (0 untuk menonaktifkan)', 'Amount (0 to disable)'),
       initialValue: initial,
       keyboardType: TextInputType.number,
       prefixText: 'Rp ',
       inputFormatters: [RupiahInputFormatter()],
       validator: (v) => (v == null || v.trim().isEmpty)
-          ? 'Nominal tidak boleh kosong'
+          ? s.t('Nominal tidak boleh kosong', 'Amount cannot be empty')
           : null,
     );
     if (result == null) return;
     final ok = await profile.updateBudget(parseRupiahToDouble(result));
     AppSnack.showOn(
       messenger,
-      ok ? 'Anggaran diperbarui' : (profile.actionError ?? 'Gagal menyimpan.'),
+      ok
+          ? s.t('Anggaran diperbarui', 'Budget updated')
+          : (profile.actionError ?? s.t('Gagal menyimpan.', 'Failed to save.')),
       error: !ok,
     );
   }
 
   Future<void> _logout(BuildContext context) async {
+    final s = S.of(context);
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Keluar dari akun?',
-      message: 'Kamu harus masuk lagi untuk mengakses data.',
-      confirmLabel: 'Keluar',
+      title: s.t('Keluar dari akun?', 'Sign out?'),
+      message: s.t(
+        'Kamu harus masuk lagi untuk mengakses data.',
+        'You will need to sign in again to access your data.',
+      ),
+      confirmLabel: s.t('Keluar', 'Sign out'),
       destructive: true,
     );
     if (!confirmed || !context.mounted) return;
@@ -91,7 +102,11 @@ class ProfileScreen extends StatelessWidget {
       tx.reset();
       stats.reset();
     } else {
-      AppSnack.showOn(messenger, auth.error ?? 'Gagal keluar.', error: true);
+      AppSnack.showOn(
+        messenger,
+        auth.error ?? s.t('Gagal keluar.', 'Failed to sign out.'),
+        error: true,
+      );
     }
   }
 
@@ -100,19 +115,25 @@ class ProfileScreen extends StatelessWidget {
     final profile = context.watch<ProfileProvider>();
     final auth = context.watch<AuthProvider>();
     final theme = context.watch<ThemeProvider>();
+    final s = S.of(context);
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final expenseColor = AppColors.expenseColor(context);
 
-    final name = profile.fullName.isEmpty ? 'Pengguna' : profile.fullName;
+    final name = profile.fullName.isEmpty
+        ? s.t('Pengguna', 'User')
+        : profile.fullName;
+    final presetName =
+        theme.isEnglish ? theme.preset.labelEn : theme.preset.labelId;
+    final langName = theme.isEnglish ? 'English' : 'Indonesia';
 
     return Scaffold(
-      appBar: AppBar(title: const ResponsiveBody(child: Text('Profil'))),
+      appBar: AppBar(title: ResponsiveBody(child: Text(s.profileTitle))),
       body: ResponsiveBody(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 108),
           children: [
-            // Kartu header profil bergradien emerald
+            // Kartu header profil bergradien dinamis
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -120,7 +141,7 @@ class ProfileScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.emerald.withValues(
+                    color: AppColors.accentColor(context).withValues(
                       alpha: isDark ? 0.22 : 0.28,
                     ),
                     blurRadius: 20,
@@ -180,7 +201,7 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Ubah nama',
+                    tooltip: s.t('Ubah nama', 'Edit name'),
                     style: IconButton.styleFrom(
                       backgroundColor: Colors.white.withValues(alpha: 0.16),
                       foregroundColor: Colors.white,
@@ -192,7 +213,7 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            _MenuLabel('Akun & Anggaran'),
+            _MenuLabel(s.accountBudget),
             const SizedBox(height: 8),
             Card(
               child: Column(
@@ -202,9 +223,9 @@ class ProfileScreen extends StatelessWidget {
                       icon: Icons.person_outline_rounded,
                       color: scheme.primary,
                     ),
-                    title: const Text(
-                      'Nama lengkap',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                    title: Text(
+                      s.fullName,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     subtitle: Text(name),
                     trailing: const Icon(Icons.chevron_right_rounded),
@@ -216,14 +237,14 @@ class ProfileScreen extends StatelessWidget {
                       icon: Icons.flag_outlined,
                       color: AppColors.warningColor(context),
                     ),
-                    title: const Text(
-                      'Batas anggaran bulanan',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                    title: Text(
+                      s.t('Batas anggaran bulanan', 'Monthly budget limit'),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     subtitle: Text(
                       profile.monthlyBudget > 0
                           ? formatRupiah(profile.monthlyBudget)
-                          : 'Belum diatur',
+                          : s.t('Belum diatur', 'Not set'),
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => _editBudget(context, profile),
@@ -232,21 +253,35 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
-            _MenuLabel('Pengaturan & Data'),
+            _MenuLabel(s.settingsData),
             const SizedBox(height: 8),
             Card(
               child: Column(
                 children: [
                   ListTile(
                     leading: _IconBox(
+                      icon: Icons.palette_outlined,
+                      color: scheme.primary,
+                    ),
+                    title: Text(
+                      s.appearanceLanguage,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text('$langName • $presetName • ${theme.font.label}'),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => context.push('/pengaturan'),
+                  ),
+                  const Divider(),
+                  ListTile(
+                    leading: _IconBox(
                       icon: Icons.account_balance_wallet_outlined,
                       color: scheme.primary,
                     ),
-                    title: const Text(
-                      'Kelola dompet',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                    title: Text(
+                      s.manageWallets,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
-                    subtitle: const Text('Tambah, ubah nama, atau atur ikon'),
+                    subtitle: Text(s.manageWalletsSub),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => context.push('/dompet'),
                   ),
@@ -256,11 +291,11 @@ class ProfileScreen extends StatelessWidget {
                       icon: Icons.category_outlined,
                       color: const Color(0xFF8B5CF6),
                     ),
-                    title: const Text(
-                      'Kelola kategori',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                    title: Text(
+                      s.manageCategories,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
-                    subtitle: const Text('Buat kategori kustom sesuai kebutuhan'),
+                    subtitle: Text(s.manageCategoriesSub),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => context.push('/kategori'),
                   ),
@@ -270,12 +305,14 @@ class ProfileScreen extends StatelessWidget {
                       icon: Icons.dark_mode_outlined,
                       color: const Color(0xFF0EA5E9),
                     ),
-                    title: const Text(
-                      'Mode gelap',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                    title: Text(
+                      s.darkMode,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     subtitle: Text(
-                      theme.isDark ? 'Tampilan gelap aktif' : 'Tampilan terang aktif',
+                      theme.isDark
+                          ? s.t('Tampilan gelap aktif', 'Dark appearance active')
+                          : s.t('Tampilan terang aktif', 'Light appearance active'),
                     ),
                     value: theme.isDark,
                     onChanged: theme.setDark,
@@ -294,7 +331,7 @@ class ProfileScreen extends StatelessWidget {
                   color: expenseColor,
                 ),
                 title: Text(
-                  'Keluar dari akun',
+                  s.logout,
                   style: TextStyle(
                     color: expenseColor,
                     fontWeight: FontWeight.w700,
@@ -317,7 +354,6 @@ class _MenuLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.only(left: 4),
       child: Text(
@@ -325,7 +361,7 @@ class _MenuLabel extends StatelessWidget {
         style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w800,
-          color: isDark ? AppColors.darkMutedText : AppColors.lightMutedText,
+          color: AppColors.mutedText(context),
         ),
       ),
     );

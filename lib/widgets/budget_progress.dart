@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/l10n/app_strings.dart';
 import '../core/theme/app_colors.dart';
 import '../core/utils/formatters.dart';
 
@@ -20,16 +21,19 @@ class BudgetProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final s = S.of(context);
 
     if (budget <= 0) {
       return Card(
         color: isDark
             ? AppColors.darkSurface
-            : AppColors.mintSoft.withValues(alpha: 0.75),
+            : scheme.primary.withValues(alpha: 0.06),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: BorderSide(
-            color: isDark ? AppColors.darkBorder : AppColors.mintBorder,
+            color: isDark
+                ? AppColors.darkBorder
+                : scheme.primary.withValues(alpha: 0.25),
           ),
         ),
         child: InkWell(
@@ -56,16 +60,16 @@ class BudgetProgress extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Atur batas anggaran',
-                        style: TextStyle(
+                      Text(
+                        s.setBudgetTitle,
+                        style: const TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 14.5,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Pantau pengeluaran bulanan agar tetap terkendali',
+                        s.setBudgetSub,
                         style: TextStyle(
                           fontSize: 12.5,
                           color: isDark
@@ -90,13 +94,13 @@ class BudgetProgress extends StatelessWidget {
     final String statusLabel;
     if (ratio >= 1) {
       color = AppColors.expenseColor(context);
-      statusLabel = 'Melebihi batas';
+      statusLabel = s.budgetOver;
     } else if (ratio >= 0.8) {
       color = AppColors.warningColor(context);
-      statusLabel = 'Hampir penuh';
+      statusLabel = s.budgetWarn;
     } else {
       color = AppColors.incomeColor(context);
-      statusLabel = 'Aman';
+      statusLabel = s.budgetSafe;
     }
     final remaining = budget - spent;
 
@@ -124,10 +128,10 @@ class BudgetProgress extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Anggaran Bulan Ini',
-                      style: TextStyle(
+                      s.monthlyBudget,
+                      style: const TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 14.5,
                       ),
@@ -184,8 +188,10 @@ class BudgetProgress extends StatelessWidget {
                   const SizedBox(width: 8),
                   Text(
                     remaining >= 0
-                        ? 'Sisa ${formatRupiah(remaining)}'
-                        : 'Lebih ${formatRupiah(remaining.abs())}',
+                        ? s.t('Sisa ${formatRupiah(remaining)}',
+                            'Left ${formatRupiah(remaining)}')
+                        : s.t('Lebih ${formatRupiah(remaining.abs())}',
+                            'Over ${formatRupiah(remaining.abs())}'),
                     style: TextStyle(
                       color: color,
                       fontSize: 12.5,

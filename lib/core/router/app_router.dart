@@ -9,6 +9,7 @@ import '../../screens/home/home_screen.dart';
 import '../../screens/home/main_shell.dart';
 import '../../screens/profile/category_manage_screen.dart';
 import '../../screens/profile/profile_screen.dart';
+import '../../screens/profile/settings_screen.dart';
 import '../../screens/profile/wallet_manage_screen.dart';
 import '../../screens/splash/splash_screen.dart';
 import '../../screens/statistics/statistics_screen.dart';
@@ -66,6 +67,7 @@ GoRouter createRouter(AuthProvider auth) {
         path: '/kategori',
         builder: (_, _) => const CategoryManageScreen(),
       ),
+      GoRoute(path: '/pengaturan', builder: (_, _) => const SettingsScreen()),
     ],
   );
 }

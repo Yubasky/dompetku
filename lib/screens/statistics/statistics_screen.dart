@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../providers/load_state.dart';
@@ -20,6 +21,7 @@ class StatisticsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final stats = context.watch<StatisticsProvider>();
+    final s = S.of(context);
 
     Widget body;
     if ((stats.state == LoadState.idle || stats.state == LoadState.loading) &&
@@ -65,7 +67,7 @@ class StatisticsScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: SummaryCard(
-                    title: 'Pemasukan',
+                    title: s.income,
                     amount: stats.summary.totalIncome,
                     icon: Icons.south_west_rounded,
                     color: AppColors.incomeColor(context),
@@ -74,7 +76,7 @@ class StatisticsScreen extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: SummaryCard(
-                    title: 'Pengeluaran',
+                    title: s.expense,
                     amount: stats.summary.totalExpense,
                     icon: Icons.north_east_rounded,
                     color: AppColors.expenseColor(context),
@@ -104,10 +106,10 @@ class StatisticsScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Selisih Arus Kas',
-                        style: TextStyle(fontWeight: FontWeight.w700),
+                        s.cashflowNet,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
                     Text(
@@ -131,7 +133,7 @@ class StatisticsScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Pengeluaran per Kategori',
+                      s.expenseByCategory,
                       style: Theme.of(context)
                           .textTheme
                           .titleMedium
@@ -162,7 +164,7 @@ class StatisticsScreen extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            'Arus Kas',
+                            s.cashflow,
                             style: Theme.of(context)
                                 .textTheme
                                 .titleMedium
@@ -174,10 +176,9 @@ class StatisticsScreen extends StatelessWidget {
                           style: const ButtonStyle(
                             visualDensity: VisualDensity.compact,
                           ),
-                          segments: const [
-                            ButtonSegment(value: false, label: Text('Harian')),
-                            ButtonSegment(
-                                value: true, label: Text('Mingguan')),
+                          segments: [
+                            ButtonSegment(value: false, label: Text(s.daily)),
+                            ButtonSegment(value: true, label: Text(s.weekly)),
                           ],
                           selected: {stats.weekly},
                           onSelectionChanged: (s) => stats.setWeekly(s.first),
@@ -196,7 +197,7 @@ class StatisticsScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const ResponsiveBody(child: Text('Statistik'))),
+      appBar: AppBar(title: ResponsiveBody(child: Text(s.statsTitle))),
       body: ResponsiveBody(
         child: Column(
           children: [

@@ -15,6 +15,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   go_router: ^18.1.5
+  google_fonts: ^9.0.0
   intl: ^0.20.3
   provider: ^6.1.5+1
   shared_preferences: ^2.5.6
@@ -24,8 +25,22 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
   assets:
     - .env
+    - lib/assets/img/Icon dompetku.png
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: false
+  image_path: "lib/assets/img/Icon dompetku.png"
+  adaptive_icon_background: "#059669"
+  adaptive_icon_foreground: "lib/assets/img/Icon dompetku.png"
+  web:
+    generate: true
+    image_path: "lib/assets/img/Icon dompetku.png"
+    background_color: "#059669"
+    theme_color: "#059669"

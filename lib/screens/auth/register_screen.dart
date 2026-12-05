@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/snackbar_helper.dart';
 import '../../core/utils/validators.dart';
@@ -94,6 +95,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final loading = context.watch<AuthProvider>().isLoading;
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final s = S.of(context);
 
     final pwd = _passwordCtl.text;
     final hasLength = pwd.length >= 8;
@@ -153,9 +155,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                       ),
                       const SizedBox(height: 10),
-                      const Text(
-                        'Buat Akun Baru',
-                        style: TextStyle(
+                      Text(
+                        s.createAccount,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 26,
                           fontWeight: FontWeight.w800,
@@ -164,7 +166,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Mulai catat keuanganmu dengan rapi & aman',
+                        s.registerSubtitle,
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.85),
                           fontSize: 13.5,
@@ -201,10 +203,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 textCapitalization: TextCapitalization.words,
                                 textInputAction: TextInputAction.next,
                                 validator: validateNamaLengkap,
-                                decoration: const InputDecoration(
-                                  labelText: 'Nama lengkap',
-                                  hintText: 'Contoh: Budi Santoso',
-                                  prefixIcon: Icon(Icons.person_outline),
+                                decoration: InputDecoration(
+                                  labelText: s.fullName,
+                                  hintText: 'Budi Santoso',
+                                  prefixIcon: const Icon(Icons.person_outline),
                                 ),
                               ),
                               const SizedBox(height: 14),
@@ -222,7 +224,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               const SizedBox(height: 14),
                               _passwordField(
                                 controller: _passwordCtl,
-                                label: 'Kata sandi',
+                                label: s.password,
                                 obscure: _obscure,
                                 onToggle: () =>
                                     setState(() => _obscure = !_obscure),
@@ -246,7 +248,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               const SizedBox(height: 14),
                               _passwordField(
                                 controller: _confirmCtl,
-                                label: 'Konfirmasi kata sandi',
+                                label: s.confirmPassword,
                                 obscure: _obscureConfirm,
                                 onToggle: () => setState(
                                   () => _obscureConfirm = !_obscureConfirm,
@@ -267,7 +269,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                           color: Colors.white,
                                         ),
                                       )
-                                    : const Text('Daftar'),
+                                    : Text(s.signUp),
                               ),
                             ],
                           ),
@@ -278,13 +280,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            'Sudah punya akun?',
+                            s.haveAccount,
                             style: TextStyle(color: scheme.onSurfaceVariant),
                           ),
                           TextButton(
                             onPressed:
                                 loading ? null : () => context.go('/login'),
-                            child: const Text('Masuk'),
+                            child: Text(s.signIn),
                           ),
                         ],
                       ),

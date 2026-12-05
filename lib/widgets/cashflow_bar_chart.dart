@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import '../core/l10n/app_strings.dart';
 import '../core/theme/app_colors.dart';
 import '../core/utils/formatters.dart';
 import '../providers/statistics_provider.dart';
@@ -17,6 +18,7 @@ class CashflowBarChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final incomeColor = AppColors.incomeColor(context);
     final expenseColor = AppColors.expenseColor(context);
+    final s = S.of(context);
     final maxValue = points.fold<double>(
       0,
       (m, p) => math.max(m, math.max(p.income, p.expense)),
@@ -32,9 +34,9 @@ class CashflowBarChart extends StatelessWidget {
       children: [
         Row(
           children: [
-            _LegendDot(color: incomeColor, label: 'Pemasukan'),
+            _LegendDot(color: incomeColor, label: s.income),
             const SizedBox(width: 16),
-            _LegendDot(color: expenseColor, label: 'Pengeluaran'),
+            _LegendDot(color: expenseColor, label: s.expense),
           ],
         ),
         const SizedBox(height: 14),
