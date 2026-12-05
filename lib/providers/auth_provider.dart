@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/utils/error_mapper.dart';
 import '../services/auth_service.dart';
@@ -11,18 +12,25 @@ enum SignUpOutcome { signedIn, needsVerification, failed }
 class AuthProvider extends ChangeNotifier {
   AuthProvider({AuthService? service}) : _service = service ?? AuthService() {
     _subscription = _service.authStateChanges.listen(
-      (_) => notifyListeners(),
+      (state) {
+        if (state.event == AuthChangeEvent.passwordRecovery) {
+          _isPasswordRecovery = true;
+        }
+        notifyListeners();
+      },
       onError: (_) {},
     );
   }
 
   final AuthService _service;
-  StreamSubscription<dynamic>? _subscription;
+  StreamSubscription<AuthState>? _subscription;
 
   bool _loading = false;
+  bool _isPasswordRecovery = false;
   String? _error;
 
   bool get isLoggedIn => _service.currentSession != null;
+  bool get isPasswordRecovery => _isPasswordRecovery;
   bool get isLoading => _loading;
   String? get error => _error;
   String? get email => _service.currentUser?.email;
@@ -35,6 +43,7 @@ class AuthProvider extends ChangeNotifier {
     _start();
     try {
       await _service.signIn(email: email.trim(), password: password);
+      _isPasswordRecovery = false;
       _finish();
       return true;
     } catch (e) {
@@ -63,10 +72,36 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  Future<bool> sendPasswordReset(String email) async {
+    _start();
+    try {
+      await _service.resetPasswordForEmail(email.trim());
+      _finish();
+      return true;
+    } catch (e) {
+      _finish(mapException(e).message);
+      return false;
+    }
+  }
+
+  Future<bool> updatePassword(String newPassword) async {
+    _start();
+    try {
+      await _service.updatePassword(newPassword);
+      _isPasswordRecovery = false;
+      _finish();
+      return true;
+    } catch (e) {
+      _finish(mapException(e).message);
+      return false;
+    }
+  }
+
   Future<bool> signOut() async {
     _start();
     try {
       await _service.signOut();
+      _isPasswordRecovery = false;
       _finish();
       return true;
     } catch (e) {

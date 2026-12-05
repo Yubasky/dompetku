@@ -4,6 +4,7 @@ import '../../models/transaction_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../screens/auth/login_screen.dart';
 import '../../screens/auth/register_screen.dart';
+import '../../screens/auth/reset_password_screen.dart';
 import '../../screens/history/history_screen.dart';
 import '../../screens/home/home_screen.dart';
 import '../../screens/home/main_shell.dart';
@@ -24,15 +25,27 @@ GoRouter createRouter(AuthProvider auth) {
       final location = state.matchedLocation;
       if (location == '/splash') return null;
 
-      final isAuthPage = location == '/login' || location == '/register';
+      if (auth.isPasswordRecovery && location != '/reset-password') {
+        return '/reset-password';
+      }
+
+      final isAuthPage = location == '/login' ||
+          location == '/register' ||
+          location == '/reset-password';
       if (!auth.isLoggedIn && !isAuthPage) return '/login';
-      if (auth.isLoggedIn && isAuthPage) return '/home';
+      if (auth.isLoggedIn && !auth.isPasswordRecovery && isAuthPage) {
+        return '/home';
+      }
       return null;
     },
     routes: [
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
+      GoRoute(
+        path: '/reset-password',
+        builder: (_, _) => const ResetPasswordScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => MainShell(navigationShell: shell),
         branches: [

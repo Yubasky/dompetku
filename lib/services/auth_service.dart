@@ -1,9 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'connectivity_service.dart';
 import 'supabase_client.dart';
 
-/// Layanan autentikasi (email + password)
+/// Layanan autentikasi (email + password + lupa sandi)
 class AuthService {
   Session? get currentSession => supabase.auth.currentSession;
   User? get currentUser => supabase.auth.currentUser;
@@ -29,6 +30,26 @@ class AuthService {
         data: {'nama_lengkap': fullName, 'full_name': fullName},
       );
       return res.session != null;
+    });
+  }
+
+  /// Kirim email konfirmasi atur ulang kata sandi (Gmail/email terdaftar)
+  Future<void> resetPasswordForEmail(String email) {
+    return ConnectivityService.guard<void>(() async {
+      final redirectTo = kIsWeb
+          ? Uri.base.origin
+          : 'id.ac.kampus.dompetku://reset-callback';
+      await supabase.auth.resetPasswordForEmail(
+        email,
+        redirectTo: redirectTo,
+      );
+    });
+  }
+
+  /// Simpan kata sandi baru setelah konfirmasi link dari email
+  Future<void> updatePassword(String newPassword) {
+    return ConnectivityService.guard<void>(() async {
+      await supabase.auth.updateUser(UserAttributes(password: newPassword));
     });
   }
 

@@ -40,6 +40,74 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  Future<void> _forgotPassword() async {
+    final s = S.of(context);
+    final emailCtl = TextEditingController(text: _emailCtl.text.trim());
+    final formKey = GlobalKey<FormState>();
+
+    final email = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(s.forgotPasswordTitle),
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                s.forgotPasswordDesc,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: AppColors.mutedText(ctx),
+                ),
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: emailCtl,
+                autofocus: true,
+                keyboardType: TextInputType.emailAddress,
+                validator: validateEmail,
+                decoration: InputDecoration(
+                  labelText: s.email,
+                  hintText: 'nama@gmail.com',
+                  prefixIcon: const Icon(Icons.email_outlined),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(s.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(minimumSize: const Size(120, 44)),
+            onPressed: () {
+              if (formKey.currentState!.validate()) {
+                Navigator.of(ctx).pop(emailCtl.text.trim());
+              }
+            },
+            child: Text(s.sendLink),
+          ),
+        ],
+      ),
+    );
+    emailCtl.dispose();
+
+    if (email == null || !mounted) return;
+    final auth = context.read<AuthProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await auth.sendPasswordReset(email);
+    if (!mounted) return;
+    AppSnack.showOn(
+      messenger,
+      ok ? s.resetSent : (auth.error ?? s.t('Gagal mengirim email.', 'Failed to send email.')),
+      error: !ok,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final loading = context.watch<AuthProvider>().isLoading;
@@ -225,7 +293,24 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 24),
+                              const SizedBox(height: 8),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                  style: TextButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                    minimumSize: const Size(0, 36),
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  onPressed: loading ? null : _forgotPassword,
+                                  child: Text(s.forgotPassword),
+                                ),
+                              ),
+                              const SizedBox(height: 16),
                               FilledButton(
                                 onPressed: loading ? null : _submit,
                                 child: loading

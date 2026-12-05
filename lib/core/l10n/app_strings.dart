@@ -51,6 +51,24 @@ class S {
         'Mulai catat keuanganmu dengan rapi & aman',
         'Start tracking your finances neatly & securely',
       );
+  String get forgotPassword => t('Lupa kata sandi?', 'Forgot password?');
+  String get forgotPasswordTitle =>
+      t('Atur Ulang Kata Sandi', 'Reset Password');
+  String get forgotPasswordDesc => t(
+        'Masukkan email yang terdaftar. Kami akan mengirim tautan konfirmasi ke Gmail/email Anda.',
+        'Enter your registered email. We will send a confirmation link to your email.',
+      );
+  String get sendLink => t('Kirim Tautan', 'Send Link');
+  String get resetSent => t(
+        'Tautan atur ulang kata sandi telah dikirim ke email Anda. Cek kotak masuk atau folder spam.',
+        'A password reset link has been sent to your email. Check your inbox or spam folder.',
+      );
+  String get newPassword => t('Kata sandi baru', 'New password');
+  String get savePassword => t('Simpan Kata Sandi', 'Save Password');
+  String get passwordUpdated => t(
+        'Kata sandi berhasil diperbarui!',
+        'Password updated successfully!',
+      );
 
   // Beranda
   String greeting(int hour) {
